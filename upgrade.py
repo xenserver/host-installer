@@ -465,6 +465,11 @@ class ThirdGenUpgrader(Upgrader):
 
         restore_list += ['etc/xensource/syslog.conf']
 
+        # Remote syslog forwarding written by xe-syslog-reconfigure
+        remote_conf = 'etc/rsyslog.d/remote.conf'
+        if os.path.isfile(os.path.join(src_base, remote_conf)):
+            restore_list += [remote_conf]
+
         restore_list.append({'src': 'etc/xensource-inventory', 'dst': 'var/tmp/.previousInventory'})
 
         # CP-1508: preserve AD config
