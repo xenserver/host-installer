@@ -40,8 +40,17 @@ def parse_multipath_config(value):
     return MultipathConfig.IF_MULTIPLE
 
 
+def parse_dhcp_client_id(args):
+    if '--dhcp_client_id' not in args:
+        return None
+    value = args['--dhcp_client_id']
+    if value not in ('mac', 'duid'):
+        raise ValueError("Invalid dhcp_client_id: expected mac or duid")
+    return value
+
+
 # Attempt to configure the network:
-def configureNetworking(ui, device, config, exclude_macs=()):
+def configureNetworking(ui, device, config, exclude_macs=(), dhcp_client_id=None):
     if ui:
         ui.progress.showMessageDialog(
             "Preparing for installation",
@@ -94,7 +103,7 @@ def configureNetworking(ui, device, config, exclude_macs=()):
             iface_to_start.append(devname)
 
     for i in iface_to_start:
-        netcfg[i].writeSystemdNetworkdConfig(i)
+        netcfg[i].writeSystemdNetworkdConfig(i, dhcp_client_id=dhcp_client_id)
 
     # Reload network to apply the configuration
     netutil.reloadNetwork()
@@ -439,7 +448,8 @@ def attach_storage_and_scan(answers):
     if desired['netdev'] and (storage_changed or
                               applied['netdev'] != desired['netdev']):
         configureNetworking(tui, desired['netdev'],
-                            answers.get('network-config', 'dhcp'))
+                            answers.get('network-config', 'dhcp'),
+                            dhcp_client_id=answers.get('dhcp-client-id'))
         applied['netdev'] = desired['netdev']
         did_work = True
 
@@ -459,7 +469,7 @@ def attach_storage_and_scan(answers):
 fetch_nic_macs = set()
 
 
-def bring_up_network(ui, net_device, net_config):
+def bring_up_network(ui, net_device, net_config, dhcp_client_id=None):
     """Non-interactive networking, enough to fetch the answerfile.
 
     'all' leaves out the iBFT NICs, which bring_up_storage() may reserve.
@@ -468,7 +478,8 @@ def bring_up_network(ui, net_device, net_config):
 
     global fetch_nic_macs
     fetch_nic_macs = configureNetworking(ui, net_device, net_config,
-                                         exclude_macs=diskutil.ibft_nic_macs())
+                                         exclude_macs=diskutil.ibft_nic_macs(),
+                                         dhcp_client_id=dhcp_client_id)
 
 
 def bring_up_storage(answers):
