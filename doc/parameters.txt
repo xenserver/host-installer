@@ -190,6 +190,16 @@ Installer
     Default: dhcp
 
 
+  --dhcp_client_id=mac|duid
+
+    Select the DHCPv4 client identifier for installer networking.
+    Use mac for reservations that require a MAC-based client identifier,
+    or duid for an RFC 4361 IAID and DUID (default).
+    Example kernel command line: network_device=eth0 dhcp_client_id=mac
+
+    This option does not change static IP configuration.
+
+
   --reboot
 
     Reboot host after installation

@@ -7,6 +7,8 @@ import util
 import netutil
 from xcp import logger
 
+NETWORK_DIR = "/etc/systemd/network"
+
 def getText(nodelist):
     rc = ""
     for node in nodelist:
@@ -161,11 +163,11 @@ class NetInterface:
         # Return the prefix length
         return network.prefixlen
 
-    def writeSystemdNetworkdConfig(self, iface):
+    def writeSystemdNetworkdConfig(self, iface, dhcp_client_id=None):
         """Write a systemd-networkd configuration for this interface"""
         assert self.modev6 is None
         assert self.mode
-        sysd_netd_path = "/etc/systemd/network"
+        sysd_netd_path = NETWORK_DIR
         iface_vlan = self.getInterfaceName(iface)
 
         logger.log(f"Configuring {iface} with systemd-networkd")
@@ -174,6 +176,9 @@ class NetInterface:
         # Match section, match by Name
         network_conf["Match"] = {}
         network_conf["Match"]["Name"] = iface_vlan
+        if self.mode == self.DHCP and dhcp_client_id is not None:
+            network_conf["DHCPv4"] = {"ClientIdentifier": dhcp_client_id}
+
         # Network section
         # NOTE: Network section append last, to hold future VLANs
         # This order is preserved by configparser since 3.8

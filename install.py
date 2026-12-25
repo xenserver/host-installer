@@ -165,6 +165,9 @@ def go(ui, args, answerfile_address, answerfile_script):
                 data_file.close()
             results.update(defaults)
 
+        if '--dhcp_client_id' in args:
+            results['dhcp-client-id'] = hwsetup.parse_dhcp_client_id(args)
+
         # loading an answerfile?
         assert ui is not None or answerfile_address is not None or answerfile_script is not None
 

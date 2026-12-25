@@ -143,7 +143,8 @@ def main(args):
     # once the answerfile has been read (see hwsetup).
     if not interactive and init_network:
         try:
-            hwsetup.bring_up_network(ui, answer_device, answer_config)
+            hwsetup.bring_up_network(ui, answer_device, answer_config,
+                                     dhcp_client_id=hwsetup.parse_dhcp_client_id(args))
         except Exception as e:
             logger.logException(e)
             if ui:
